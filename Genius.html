@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Array Number Picker</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f4f6f8;
+      color: #1f2937;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #ffffff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-top: 0;
+    }
+    .input-group {
+      text-align: left;
+      margin-bottom: 1rem;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+    }
+    .buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    button {
+      flex: 1;
+      padding: 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #pickBtn {
+      background-color: #2563eb;
+      color: white;
+    }
+    #pickBtn:hover {
+      background-color: #1d4ed8;
+    }
+    #resetBtn {
+      background-color: #e5e7eb;
+      color: #374151;
+    }
+    #resetBtn:hover {
+      background-color: #d1d5db;
+    }
+    .result-box {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      background: #f9fafb;
+      border-radius: 8px;
+      border: 1px dashed #cbd5e1;
+    }
+    #result {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #2563eb;
+      margin: 0;
+    }
+    #remaining {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-top: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Array Number Picker</h1>
+
+    <div class="input-group">
+      <label for="numberArray">Enter numbers (comma-separated):</label>
+      <input type="text" id="numberArray" value="5, 12, 23, 34, 45, 56, 78, 90">
+    </div>
+
+    <div class="checkbox-group">
+      <input type="checkbox" id="noRepeats">
+      <label for="noRepeats" style="margin: 0; font-weight: 400;">Remove number after picking (no repeats)</label>
+    </div>
+
+    <div class="buttons">
+      <button id="pickBtn">Pick Number</button>
+      <button id="resetBtn">Reset List</button>
+    </div>
+
+    <div class="result-box">
+      <p id="result">-</p>
+      <p id="remaining">Ready to pick</p>
+    </div>
+  </div>
+
+  <script>
+    const inputField = document.getElementById('numberArray');
+    const noRepeatsCheckbox = document.getElementById('noRepeats');
+    const pickBtn = document.getElementById('pickBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const resultDisplay = document.getElementById('result');
+    const remainingDisplay = document.getElementById('remaining');
+
+    let currentPool = [];
+    let lastInputString = '';
+
+    function parseInput() {
+      return inputField.value
+        .split(',')
+        .map(item => item.trim())
+        .filter(item => item !== '' && !isNaN(item));
+    }
+
+    function pickNumber() {
+      // Reload pool if the user changed the input text
+      if (inputField.value !== lastInputString) {
+        currentPool = parseInput();
+        lastInputString = inputField.value;
+      }
+
+      if (currentPool.length === 0) {
+        resultDisplay.textContent = 'Done';
+        remainingDisplay.textContent = 'No numbers left. Click Reset List.';
+        return;
+      }
+
+      // Pick a random index from the array
+      const randomIndex = Math.floor(Math.random() * currentPool.length);
+      const chosenNumber = currentPool[randomIndex];
+
+      resultDisplay.textContent = chosenNumber;
+
+      // Remove the number if "no repeats" is checked
+      if (noRepeatsCheckbox.checked) {
+        currentPool.splice(randomIndex, 1);
+      }
+
+      remainingDisplay.textContent = `Available pool: [${currentPool.join(', ')}]`;
+    }
+
+    function resetList() {
+      currentPool = parseInput();
+      lastInputString = inputField.value;
+      resultDisplay.textContent = '-';
+      remainingDisplay.textContent = `Pool reset (${currentPool.length} numbers)`;
+    }
+
+    pickBtn.addEventListener('click', pickNumber);
+    resetBtn.addEventListener('click', resetList);
+  </script>
+
+</body>
+</html>
